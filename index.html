@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FlipTracker Gold</title>
+
+    <!-- iPhone Full-Screen Web App Settings -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Flip Tracker">
+    <meta name="theme-color" content="#080808">
+    <link rel="apple-touch-icon" id="appIconLink">
+
     <style>
         :root {
             --bg: #080808;
@@ -32,8 +40,7 @@
         body {
             background-color: var(--bg);
             color: var(--text);
-            padding: 16px;
-            padding-bottom: 90px;
+            padding: calc(16px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom)) 16px;
             max-width: 600px;
             margin: 0 auto;
         }
@@ -245,7 +252,7 @@
         /* Floating Add Button */
         .fab {
             position: fixed;
-            bottom: 22px;
+            bottom: calc(22px + env(safe-area-inset-bottom));
             right: 22px;
             background: linear-gradient(135deg, #f3c623, #c59b27);
             color: #080808;
@@ -287,7 +294,7 @@
             width: 100%;
             max-width: 600px;
             border-radius: 22px 22px 0 0;
-            padding: 20px;
+            padding: 20px 20px calc(24px + env(safe-area-inset-bottom)) 20px;
             border-top: 2px solid var(--gold);
             max-height: 90vh;
             overflow-y: auto;
@@ -537,6 +544,40 @@
     </div>
 
     <script>
+        // Generate Black & Gold App Icon automatically for Home Screen
+        (function generateAppIcon() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Matte Black Background
+            ctx.fillStyle = '#080808';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Gold Border
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 18;
+            ctx.strokeRect(24, 24, 464, 464);
+
+            // Gold Gradient Text "FT"
+            const grad = ctx.createLinearGradient(0, 140, 0, 380);
+            grad.addColorStop(0, '#f3c623');
+            grad.addColorStop(1, '#b8860b');
+            ctx.fillStyle = grad;
+            ctx.font = 'bold 210px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FT', 256, 245);
+
+            // Subtitle
+            ctx.fillStyle = '#d4af37';
+            ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('FLIP TRACKER', 256, 390);
+
+            document.getElementById('appIconLink').href = canvas.toDataURL('image/png');
+        })();
+
         let phones = JSON.parse(localStorage.getItem('flipTrackerData')) || [];
         let currentFilter = 'all';
 
@@ -796,4 +837,3 @@
     </script>
 </body>
 </html>
-
