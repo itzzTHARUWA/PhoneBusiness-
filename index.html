@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FlipTracker Gold</title>
+    <style>
+        :root {
+            --bg: #080808;
+            --card: #121212;
+            --card-hover: #1a1a1a;
+            --popup-bg: #18181b;
+            --popup-item: #0d0d0f;
+            --text: #f5f5f5;
+            --muted: #8e8e93;
+            --gold: #d4af37;
+            --gold-bright: #f3c623;
+            --gold-dim: rgba(212, 175, 55, 0.14);
+            --green: #10b981;
+            --red: #ef4444;
+            --border: #262626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            padding-bottom: 90px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Header & Summary */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--gold-bright);
+        }
+
+        .backup-btns button {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--gold);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            margin-left: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .backup-btns button:active {
+            background: var(--gold-dim);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            padding: 12px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .profit-pos { color: var(--green); }
+        .profit-neg { color: var(--red); }
+        .gold-text { color: var(--gold-bright); }
+
+        /* Search Bar */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 11px 14px 11px 38px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .search-input::placeholder {
+            color: var(--muted);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        /* Tabs / Filter */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #080808;
+            border-color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* Phone List Rows */
+        .phone-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .phone-row {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.15s;
+        }
+
+        .phone-row:active {
+            transform: scale(0.98);
+            background: var(--card-hover);
+            border-color: var(--gold);
+        }
+
+        .row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .phone-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-stock {
+            background: var(--gold-dim);
+            color: var(--gold-bright);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .badge-sold {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--green);
+        }
+
+        .row-prices {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #0a0a0a;
+            border: 1px solid #1f1f1f;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .price-col span {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-bottom: 2px;
+        }
+
+        .price-col strong {
+            font-weight: 600;
+        }
+
+        .price-col:nth-child(2) { text-align: center; }
+        .price-col:nth-child(3) { text-align: right; }
+
+        /* Floating Add Button */
+        .fab {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: linear-gradient(135deg, #f3c623, #c59b27);
+            color: #080808;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 22px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 50;
+        }
+
+        .fab:active {
+            transform: scale(0.96);
+        }
+
+        /* Modal / Popup (Charcoal Slate + Gold Accent) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--popup-bg);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 22px 22px 0 0;
+            padding: 20px;
+            border-top: 2px solid var(--gold);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.2s ease-out;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2b2b30;
+        }
+
+        .modal-header h3 {
+            color: var(--gold-bright);
+            font-size: 1.1rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 1.6rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        /* Details View inside Popup */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .detail-item {
+            background: var(--popup-item);
+            border: 1px solid #27272a;
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .detail-item label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .detail-item div {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Form Styles inside Popup */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: var(--popup-item);
+            border: 1px solid #2e2e33;
+            color: var(--text);
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f3c623, #c59b27);
+            color: #080808;
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.14);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .btn-secondary {
+            background: var(--gold-dim);
+            color: var(--gold-bright);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>📱 Flip Tracker</h1>
+        <div class="backup-btns">
+            <button onclick="exportData()">Backup</button>
+            <button onclick="document.getElementById('importFile').click()">Restore</button>
+            <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="stat-box">
+            <div class="stat-label">Total Profit</div>
+            <div class="stat-val profit-pos" id="totalProfit">Rs. 0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">In Stock</div>
+            <div class="stat-val gold-text" id="stockCount">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Sold</div>
+            <div class="stat-val" id="soldCount">0</div>
+        </div>
+    </div>
+
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search model, color, notes..." oninput="render()">
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="setFilter('all', this)">All</div>
+        <div class="tab" onclick="setFilter('stock', this)">In Stock</div>
+        <div class="tab" onclick="setFilter('sold', this)">Sold</div>
+    </div>
+
+    <div class="phone-list" id="phoneList"></div>
+
+    <button class="fab" onclick="openFormModal()">+ Add Phone</button>
+
+    <!-- Details Popup Modal -->
+    <div class="modal-overlay" id="detailModal" onclick="closeModalOnBg(event, 'detailModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="detModel">Phone Details</h3>
+                <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
+            </div>
+            <div class="detail-grid" id="detailContent"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="editBtn">Edit / Update</button>
+                <button class="btn btn-danger" id="deleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Form Popup Modal -->
+    <div class="modal-overlay" id="formModal" onclick="closeModalOnBg(event, 'formModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="formTitle">Add New Phone</h3>
+                <button class="close-btn" onclick="closeModal('formModal')">&times;</button>
+            </div>
+            <form id="phoneForm" onsubmit="savePhone(event)">
+                <input type="hidden" id="editId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone Model *</label>
+                        <input type="text" id="model" placeholder="e.g. iPhone SE 2 128GB" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <input type="text" id="color" placeholder="e.g. Red / Black">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Buy Price (Rs.) *</label>
+                        <input type="number" id="buyPrice" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Repair / Extra Cost (Rs.)</label>
+                        <input type="number" id="repairCost" placeholder="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sale Price (Rs.)</label>
+                        <input type="number" id="salePrice" placeholder="Leave empty if not sold">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="stock">In Stock</option>
+                            <option value="sold">Sold</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="notes" rows="2" placeholder="Battery health, display info, etc..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Save Details</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let phones = JSON.parse(localStorage.getItem('flipTrackerData')) || [];
+        let currentFilter = 'all';
+
+        function formatRs(num) {
+            return 'Rs. ' + Number(num || 0).toLocaleString('en-US');
+        }
+
+        function calcProfit(p) {
+            if (!p.salePrice || Number(p.salePrice) === 0) return null;
+            return Number(p.salePrice) - (Number(p.buyPrice || 0) + Number(p.repairCost || 0));
+        }
+
+        function render() {
+            const listEl = document.getElementById('phoneList');
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            listEl.innerHTML = '';
+
+            let totalProfit = 0;
+            let stockCount = 0;
+            let soldCount = 0;
+
+            phones.forEach(p => {
+                if (p.status === 'sold') soldCount++;
+                else stockCount++;
+
+                const profit = calcProfit(p);
+                if (profit !== null && p.status === 'sold') {
+                    totalProfit += profit;
+                }
+            });
+
+            document.getElementById('totalProfit').textContent = formatRs(totalProfit);
+            document.getElementById('totalProfit').className = 'stat-val ' + (totalProfit >= 0 ? 'profit-pos' : 'profit-neg');
+            document.getElementById('stockCount').textContent = stockCount;
+            document.getElementById('soldCount').textContent = soldCount;
+
+            const filtered = phones.filter(p => {
+                const matchesTab = currentFilter === 'all' || p.status === currentFilter;
+                const matchesSearch = !query || 
+                    (p.model && p.model.toLowerCase().includes(query)) ||
+                    (p.color && p.color.toLowerCase().includes(query)) ||
+                    (p.notes && p.notes.toLowerCase().includes(query));
+                return matchesTab && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="empty-state">${query ? 'No matching phones found.' : 'No phones found.<br>Tap "+ Add Phone" to add your first flip!'}</div>`;
+                return;
+            }
+
+            filtered.slice().reverse().forEach(p => {
+                const profit = calcProfit(p);
+                let profitHtml = '<strong style="color:var(--muted)">-</strong>';
+                
+                if (profit !== null) {
+                    const cls = profit >= 0 ? 'profit-pos' : 'profit-neg';
+                    const sign = profit > 0 ? '+' : '';
+                    profitHtml = `<strong class="${cls}">${sign}${formatRs(profit)}</strong>`;
+                }
+
+                const saleHtml = p.salePrice ? formatRs(p.salePrice) : '-';
+                const badgeClass = p.status === 'sold' ? 'badge-sold' : 'badge-stock';
+                const badgeText = p.status === 'sold' ? 'Sold' : 'In Stock';
+
+                const row = document.createElement('div');
+                row.className = 'phone-row';
+                row.onclick = () => openDetailModal(p.id);
+                row.innerHTML = `
+                    <div class="row-top">
+                        <div class="phone-title">${p.model}</div>
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="row-prices">
+                        <div class="price-col">
+                            <span>Buy</span>
+                            <strong>${formatRs(p.buyPrice)}</strong>
+                        </div>
+                        <div class="price-col">
+                            <span>Sale</span>
+                            <strong>${saleHtml}</strong>
+                        </div>
+                        <div class="price-col">
+                            <span>Profit</span>
+                            ${profitHtml}
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function setFilter(filter, el) {
+            currentFilter = filter;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            render();
+        }
+
+        function openDetailModal(id) {
+            const p = phones.find(item => item.id === id);
+            if (!p) return;
+
+            const profit = calcProfit(p);
+            const totalCost = Number(p.buyPrice || 0) + Number(p.repairCost || 0);
+
+            document.getElementById('detModel').textContent = p.model;
+            document.getElementById('detailContent').innerHTML = `
+                <div class="detail-item">
+                    <label>Color</label>
+                    <div>${p.color || 'N/A'}</div>
+                </div>
+                <div class="detail-item">
+                    <label>Status</label>
+                    <div class="${p.status === 'sold' ? 'profit-pos' : 'gold-text'}">${p.status === 'sold' ? 'Sold' : 'In Stock'}</div>
+                </div>
+                <div class="detail-item">
+                    <label>Buy Price</label>
+                    <div>${formatRs(p.buyPrice)}</div>
+                </div>
+                <div class="detail-item">
+                    <label>Repair / Extra Cost</label>
+                    <div>${formatRs(p.repairCost)}</div>
+                </div>
+                <div class="detail-item">
+                    <label>Total Cost</label>
+                    <div>${formatRs(totalCost)}</div>
+                </div>
+                <div class="detail-item">
+                    <label>Sale Price</label>
+                    <div>${p.salePrice ? formatRs(p.salePrice) : 'Not sold yet'}</div>
+                </div>
+                <div class="detail-item" style="grid-column: span 2;">
+                    <label>Net Profit</label>
+                    <div class="${profit >= 0 ? 'profit-pos' : 'profit-neg'}" style="font-size:1.1rem;">
+                        ${profit !== null ? formatRs(profit) : 'Pending Sale'}
+                    </div>
+                </div>
+                ${p.notes ? `
+                <div class="detail-item" style="grid-column: span 2;">
+                    <label>Notes</label>
+                    <div style="font-weight:400; font-size:0.88rem; color:#d4d4d8;">${p.notes}</div>
+                </div>` : ''}
+            `;
+
+            document.getElementById('editBtn').onclick = () => {
+                closeModal('detailModal');
+                openFormModal(p);
+            };
+
+            document.getElementById('deleteBtn').onclick = () => {
+                if (confirm('Delete this phone record?')) {
+                    phones = phones.filter(item => item.id !== id);
+                    saveToLocal();
+                    closeModal('detailModal');
+                    render();
+                }
+            };
+
+            document.getElementById('detailModal').classList.add('open');
+        }
+
+        function openFormModal(phone = null) {
+            document.getElementById('phoneForm').reset();
+            if (phone) {
+                document.getElementById('formTitle').textContent = 'Edit Phone';
+                document.getElementById('editId').value = phone.id;
+                document.getElementById('model').value = phone.model;
+                document.getElementById('color').value = phone.color || '';
+                document.getElementById('buyPrice').value = phone.buyPrice;
+                document.getElementById('repairCost').value = phone.repairCost || 0;
+                document.getElementById('salePrice').value = phone.salePrice || '';
+                document.getElementById('status').value = phone.status;
+                document.getElementById('notes').value = phone.notes || '';
+            } else {
+                document.getElementById('formTitle').textContent = 'Add New Phone';
+                document.getElementById('editId').value = '';
+            }
+            document.getElementById('formModal').classList.add('open');
+        }
+
+        function savePhone(e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const saleVal = document.getElementById('salePrice').value;
+            let statusVal = document.getElementById('status').value;
+
+            if (!id && saleVal && Number(saleVal) > 0) {
+                statusVal = 'sold';
+            }
+
+            const data = {
+                id: id ? Number(id) : Date.now(),
+                model: document.getElementById('model').value.trim(),
+                color: document.getElementById('color').value.trim(),
+                buyPrice: Number(document.getElementById('buyPrice').value),
+                repairCost: Number(document.getElementById('repairCost').value || 0),
+                salePrice: saleVal ? Number(saleVal) : null,
+                status: statusVal,
+                notes: document.getElementById('notes').value.trim()
+            };
+
+            if (id) {
+                const index = phones.findIndex(p => p.id === Number(id));
+                phones[index] = data;
+            } else {
+                phones.push(data);
+            }
+
+            saveToLocal();
+            closeModal('formModal');
+            render();
+        }
+
+        function saveToLocal() {
+            localStorage.setItem('flipTrackerData', JSON.stringify(phones));
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function closeModalOnBg(e, id) {
+            if (e.target.id === id) closeModal(id);
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(phones));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "phone_flips_backup.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        phones = imported;
+                        saveToLocal();
+                        render();
+                        alert('Backup restored successfully!');
+                    }
+                } catch (err) {
+                    alert('Invalid backup file!');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        render();
+    </script>
+</body>
+</html>
